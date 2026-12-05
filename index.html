@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ganit Lab</title>
+<style>
+:root{--bg:#eef3ee;--card:#fbfdfb;--ink:#12332b;--sub:#5d7a70;--key:#e1eae3;--fn:#cfe2d6;--ac:#e8590c;--acink:#fff;--line:#c9d9ce;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#17251f;--ink:#e3f1ea;--sub:#8fb0a2;--key:#223329;--fn:#2c4538;--ac:#ff7a33;--acink:#1a0d03;--line:#2e473a}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#17251f;--ink:#e3f1ea;--sub:#8fb0a2;--key:#223329;--fn:#2c4538;--ac:#ff7a33;--acink:#1a0d03;--line:#2e473a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:520px;margin:0 auto;padding:14px}
+h1{font:700 1.5rem Georgia,"Times New Roman",serif;margin:4px 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;height:44px;font-size:.95rem}
+button{border:0;border-radius:12px;background:var(--key);color:var(--ink);font:inherit;cursor:pointer;height:52px;font-size:1.1rem;padding:0 6px}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.tabs .on,.chips .on{background:var(--ac);color:var(--acink)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+input,select{width:100%;box-sizing:border-box;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1rem;padding:0 10px}
+#ex{font-size:1.4rem;text-align:right;height:54px}
+#res{font:600 2.3rem Georgia,serif;text-align:right;min-height:2.8rem;word-break:break-all;margin:6px 4px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid .f{background:var(--fn);font-size:.95rem}
+.grid .eq{background:var(--ac);color:var(--acink);grid-row:span 2;height:auto}
+.w2{grid-column:span 2}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.chips button{height:36px;font-size:.9rem;white-space:nowrap;flex:none;padding:0 12px}
+.fl{display:grid;gap:6px;max-height:210px;overflow-y:auto;margin-top:6px}
+.fl button{text-align:left;height:auto;padding:10px 12px;font-size:1rem}
+.fl small{display:block;color:var(--sub);font-family:Georgia,serif}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+label{font-size:.85rem;color:var(--sub);display:block;margin-bottom:3px}
+.out{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.out b{font:700 1.2rem Georgia,serif;word-break:break-all;text-align:right}
+.work{font-family:Georgia,serif;background:var(--bg);border-radius:10px;padding:10px;margin-top:10px;line-height:1.6;word-break:break-word}
+.hist button{display:block;width:100%;text-align:right;height:auto;padding:8px;font-size:.95rem;background:none;border-bottom:1px solid var(--line);border-radius:0}
+.hist span{color:var(--sub)}
+.hide{display:none}
+.hint{color:var(--sub);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Ganit Lab</h1>
+<div class="tabs" id="tabs">
+  <button data-t="calc" class="on">Calculator</button>
+  <button data-t="form">Formulas</button>
+  <button data-t="conv">Convert</button>
+</div>
+
+<section id="calc">
+  <div class="card">
+    <input id="ex" inputmode="none" autocomplete="off" placeholder="0" aria-label="Expression">
+    <div id="res" aria-live="polite"></div>
+  </div>
+  <div class="grid" id="keys"></div>
+  <div class="card hist" style="margin-top:12px"><div class="hint">History (tap to reuse)</div><div id="hist"></div></div>
+</section>
+
+<section id="form" class="hide">
+  <input id="q" placeholder="Search: emi, circle, quadratic, prime…" aria-label="Search formulas">
+  <div class="chips" id="cats"></div>
+  <div class="fl" id="fl"></div>
+  <div class="card hide" id="fp" style="margin-top:12px">
+    <b id="fn" style="font-size:1.1rem"></b>
+    <div id="ff" class="hint" style="font-family:Georgia,serif;font-size:1rem"></div>
+    <div class="row" id="fi"></div>
+    <div id="fo"></div>
+    <div class="work hide" id="fw"></div>
+    <button id="send" class="hide" style="width:100%;margin-top:10px">Use result in Calculator</button>
+  </div>
+</section>
+
+<section id="conv" class="hide">
+  <div class="card">
+    <label for="cc">Type</label><select id="cc"></select>
+    <div class="row">
+      <div><label for="cv">Value</label><input id="cv" type="number" step="any" value="1"></div>
+      <div><label for="cf">From</label><select id="cf"></select></div>
+    </div>
+    <label for="ct">To</label><select id="ct"></select>
+    <div id="cr" class="out" style="margin-top:12px"></div>
+    <div id="call" class="hint" style="margin-top:8px;line-height:1.7"></div>
+  </div>
+</section>
+</main>
+<script>
+var $=function(s){return document.querySelector(s)};
+var fmt=function(x){return typeof x==="number"?(isFinite(x)?String(parseFloat(x.toPrecision(10))):"—"):x};
+var fact=function(n){n=Math.round(n);if(n<0||n>170)return NaN;var r=1;for(var i=2;i<=n;i++)r*=i;return r};
+var gcd=function(a,b){return b?gcd(b,a%b):Math.abs(a)};
+var deg=true,ans=0,hist=[];
+try{hist=JSON.parse(localStorage.getItem("gl_h")||"[]")}catch(e){}
+
+/* tabs */
+$("#tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+  ["calc","form","conv"].forEach(function(s){$("#"+s).classList.toggle("hide",s!==t)})};
+
+/* calculator */
+var K=["DEG","sin(","cos(","tan(","√(","log(","ln(","^","!","π","(",")","%","⌫","AC","7","8","9","÷","e","4","5","6","×","Ans","1","2","3","−","=","0",".","+"];
+var kb=$("#keys");
+K.forEach(function(k){var b=document.createElement("button");b.textContent=k;b.dataset.k=k;
+  if(k==="=")b.className="eq";else if(k==="0")b.className="w2";else if(isNaN(k)&&k!=="."&&"÷×−+".indexOf(k)<0)b.className="f";
+  kb.appendChild(b)});
+var ex=$("#ex");
+function ins(t){var s=ex.selectionStart==null?ex.value.length:ex.selectionStart,e=ex.selectionEnd==null?s:ex.selectionEnd;
+  ex.value=ex.value.slice(0,s)+t+ex.value.slice(e);ex.setSelectionRange(s+t.length,s+t.length);live()}
+function ev(s){
+  var a=ans<0?"("+ans+")":String(ans);
+  s=s.replace(/π/g,"(PI)").replace(/Ans/g,a).replace(/\be\b/g,"(E)")
+   .replace(/(\d|\))(?=\s*[(a-z])/gi,"$1*").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-")
+   .replace(/\^/g,"**").replace(/√/g,"sqrt").replace(/(\d+(\.\d+)?)%/g,"($1/100)").replace(/(\d+)!/g,"fact($1)");
+  var names=["sin","cos","tan","log","ln","sqrt","fact","PI","E"];
+  s.replace(/[a-z]+/gi,function(m){if(names.indexOf(m)<0)throw 1;return m});
+  var r=deg?Math.PI/180:1;
+  var v=Function("sin","cos","tan","log","ln","sqrt","fact","PI","E",'"use strict";return ('+s+')')(
+    function(x){return Math.round(Math.sin(x*r)*1e12)/1e12},function(x){return Math.round(Math.cos(x*r)*1e12)/1e12},
+    function(x){return Math.round(Math.tan(x*r)*1e12)/1e12},Math.log10,Math.log,Math.sqrt,fact,Math.PI,Math.E);
+  if(typeof v!=="number"||!isFinite(v))throw 1;return v}
+function live(){try{if(!ex.value.trim()){$("#res").textContent="";return}$("#res").textContent=fmt(ev(ex.value))}catch(e){$("#res").textContent=""}}
+function eq(){try{var v=ev(ex.value);ans=v;hist.unshift([ex.value,fmt(v)]);hist=hist.slice(0,8);
+  try{localStorage.setItem("gl_h",JSON.stringify(hist))}catch(e){}
+  $("#res").textContent=fmt(v);drawH()}catch(e){$("#res").textContent="Check expression"}}
+function drawH(){$("#hist").innerHTML="";hist.forEach(function(h){var b=document.createElement("button");
+  b.innerHTML="<span></span> <b></b>";b.firstChild.textContent=h[0]+" = ";b.lastChild.textContent=h[1];
+  b.onclick=function(){ex.value=h[1];ex.focus();live()};$("#hist").appendChild(b)})}
+kb.onclick=function(e){var k=e.target.dataset.k;if(!k)return;
+  if(k==="DEG"){deg=!deg;e.target.textContent=deg?"DEG":"RAD";live()}
+  else if(k==="AC"){ex.value="";$("#res").textContent=""}
+  else if(k==="⌫"){var s=ex.selectionStart;if(s>0){ex.value=ex.value.slice(0,s-1)+ex.value.slice(s);ex.setSelectionRange(s-1,s-1)}live()}
+  else if(k==="=")eq();else ins(k)};
+ex.oninput=live;
+ex.onkeydown=function(e){if(e.key==="Enter")eq()};
+drawH();
+
+/* formulas */
+var F=[];
+function f(c,n,fo,inp,fn,t){F.push({c:c,n:n,fo:fo,inp:inp.split(",").map(function(x){return x.split(":")}),fn:fn,t:t})}
+var P=Math.PI;
+f("Geometry","Circle area","A = πr²","r:radius",function(v){return[["Area",P*v.r*v.r]]},"π × {r}²");
+f("Geometry","Circle circumference","C = 2πr","r:radius",function(v){return[["Circumference",2*P*v.r]]},"2 × π × {r}");
+f("Geometry","Sphere volume & surface","V = ⁴⁄₃πr³,  S = 4πr²","r:radius",function(v){return[["Volume",4/3*P*v.r**3],["Surface area",4*P*v.r*v.r]]},"4 ÷ 3 × π × {r}³");
+f("Geometry","Cylinder volume","V = πr²h","r:radius,h:height",function(v){return[["Volume",P*v.r*v.r*v.h]]},"π × {r}² × {h}");
+f("Geometry","Cone volume","V = ⅓πr²h","r:radius,h:height",function(v){return[["Volume",P*v.r*v.r*v.h/3]]},"π × {r}² × {h} ÷ 3");
+f("Geometry","Triangle area (3 sides, Heron)","s = (a+b+c)/2,  A = √(s(s−a)(s−b)(s−c))","a:side a,b:side b,c:side c",function(v){var s=(v.a+v.b+v.c)/2;return[["Area",Math.sqrt(s*(s-v.a)*(s-v.b)*(s-v.c))]]},"√(s × (s−{a}) × (s−{b}) × (s−{c}))");
+f("Geometry","Pythagoras (hypotenuse)","c = √(a² + b²)","a:side a,b:side b",function(v){return[["Hypotenuse",Math.hypot(v.a,v.b)]]},"√({a}² + {b}²)");
+f("Algebra","Quadratic equation","ax² + bx + c = 0","a:a,b:b,c:c",function(v){
+  if(!v.a)return[["Error","a cannot be 0"]];var D=v.b*v.b-4*v.a*v.c,o=[["Discriminant",D]];
+  if(D>=0){o.push(["x₁",(-v.b+Math.sqrt(D))/(2*v.a)],["x₂",(-v.b-Math.sqrt(D))/(2*v.a)])}
+  else{var re=fmt(-v.b/(2*v.a)),im=fmt(Math.sqrt(-D)/(2*v.a));o.push(["x₁",re+" + "+im+"i"],["x₂",re+" − "+im+"i"])}return o},
+  "x = (−{b} ± √({b}² − 4×{a}×{c})) ÷ (2×{a})");
+f("Algebra","AP: nth term","aₙ = a + (n−1)d","a:first term,d:common difference,n:term number",function(v){return[["aₙ",v.a+(v.n-1)*v.d]]},"{a} + ({n}−1) × {d}");
+f("Algebra","AP: sum of n terms","Sₙ = n/2 · (2a + (n−1)d)","a:first term,d:common difference,n:terms",function(v){return[["Sₙ",v.n/2*(2*v.a+(v.n-1)*v.d)]]},"{n} ÷ 2 × (2×{a} + ({n}−1)×{d})");
+f("Algebra","GP: nth term","aₙ = a·rⁿ⁻¹","a:first term,r:ratio,n:term number",function(v){return[["aₙ",v.a*Math.pow(v.r,v.n-1)]]},"{a} × {r}^({n}−1)");
+f("Algebra","GP: sum of n terms","Sₙ = a(rⁿ − 1)/(r − 1)","a:first term,r:ratio,n:terms",function(v){return[["Sₙ",v.r==1?v.a*v.n:v.a*(Math.pow(v.r,v.n)-1)/(v.r-1)]]},"{a} × ({r}^{n} − 1) ÷ ({r} − 1)");
+f("Algebra","Combination nCr","nCr = n! / (r!(n−r)!)","n:n,r:r",function(v){return[["nCr",fact(v.n)/(fact(v.r)*fact(v.n-v.r))]]},"{n}! ÷ ({r}! × ({n}−{r})!)");
+f("Algebra","Permutation nPr","nPr = n! / (n−r)!","n:n,r:r",function(v){return[["nPr",fact(v.n)/fact(v.n-v.r)]]},"{n}! ÷ ({n}−{r})!");
+f("Algebra","HCF & LCM","LCM = a×b / HCF","a:number a,b:number b",function(v){var g=gcd(v.a,v.b);return[["HCF (GCD)",g],["LCM",Math.abs(v.a*v.b)/g]]},"{a} × {b} ÷ HCF");
+f("Algebra","Prime check & factors","n = p₁ × p₂ × …","n:number",function(v){var n=Math.round(v.n),m=n,p=[];if(n<2)return[["Prime?","No"]];
+  for(var i=2;i*i<=m;i++)while(m%i===0){p.push(i);m/=i}if(m>1)p.push(m);
+  return[["Prime?",p.length===1?"Yes":"No"],["Factors",p.join(" × ")]]});
+f("Algebra","Factorial","n! = 1×2×…×n","n:n",function(v){return[["n!",fact(v.n)]]},"{n}!");
+f("Coordinate","Distance between points","d = √((x₂−x₁)² + (y₂−y₁)²)","x1:x₁,y1:y₁,x2:x₂,y2:y₂",function(v){return[["Distance",Math.hypot(v.x2-v.x1,v.y2-v.y1)]]},"√(({x2}−{x1})² + ({y2}−{y1})²)");
+f("Coordinate","Slope & midpoint","m = (y₂−y₁)/(x₂−x₁)","x1:x₁,y1:y₁,x2:x₂,y2:y₂",function(v){return[["Slope",(v.y2-v.y1)/(v.x2-v.x1)],["Midpoint x",(v.x1+v.x2)/2],["Midpoint y",(v.y1+v.y2)/2]]},"({y2}−{y1}) ÷ ({x2}−{x1})");
+f("Money","Simple interest","SI = P·R·T / 100","P:principal,R:rate % per year,T:years",function(v){var i=v.P*v.R*v.T/100;return[["Interest",i],["Total",v.P+i]]},"{P} × {R} × {T} ÷ 100");
+f("Money","Compound interest","A = P(1 + R/(100n))^(nT)","P:principal,R:rate % per year,T:years,n:times per year",function(v){var a=v.P*Math.pow(1+v.R/(100*v.n),v.n*v.T);return[["Amount",a],["Interest",a-v.P]]},"{P} × (1 + {R} ÷ (100×{n}))^({n}×{T})");
+f("Money","EMI (loan)","EMI = P·r·(1+r)ⁿ / ((1+r)ⁿ − 1)","P:loan amount,R:rate % per year,N:months",function(v){var r=v.R/1200,e=r?v.P*r*Math.pow(1+r,v.N)/(Math.pow(1+r,v.N)-1):v.P/v.N;return[["Monthly EMI",e],["Total payment",e*v.N],["Total interest",e*v.N-v.P]]},"{P} × r × (1+r)^{N} ÷ ((1+r)^{N} − 1),  r = {R}÷1200");
+f("Money","SIP future value","FV = M·((1+i)ⁿ−1)/i·(1+i)","M:monthly amount,R:return % per year,Y:years",function(v){var i=v.R/1200,n=v.Y*12,fv=i?v.M*(Math.pow(1+i,n)-1)/i*(1+i):v.M*n;return[["Future value",fv],["Invested",v.M*n],["Gain",fv-v.M*n]]},"{M} × ((1+i)^n − 1) ÷ i × (1+i),  i = {R}÷1200, n = {Y}×12");
+f("Money","GST","GST = amount × rate / 100","amt:amount,rate:GST %",function(v){var g=v.amt*v.rate/100;return[["GST",g],["Total",v.amt+g]]},"{amt} × {rate} ÷ 100");
+f("Money","Discount","Saving = price × off / 100","price:price,off:discount %",function(v){var s=v.price*v.off/100;return[["You save",s],["Final price",v.price-s]]},"{price} × {off} ÷ 100");
+f("Money","Percentage change","Δ% = (new − old)/old × 100","old:old value,nw:new value",function(v){return[["Change %",(v.nw-v.old)/v.old*100]]},"({nw} − {old}) ÷ {old} × 100");
+f("Statistics","Mean, median, std dev","Enter numbers separated by commas","L:numbers (e.g. 4, 8, 15)",function(v){
+  var a=String(v.L).split(/[,\s]+/).filter(Boolean).map(Number);if(!a.length||a.some(isNaN))return[["Error","Enter numbers"]];
+  var n=a.length,m=a.reduce(function(x,y){return x+y},0)/n,s=a.slice().sort(function(x,y){return x-y}),md=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,
+  sd=Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m)},0)/n);return[["Count",n],["Mean",m],["Median",md],["Std dev",sd],["Min / Max",s[0]+" / "+s[n-1]]]});
+f("Science","Ohm's law & power","V = I·R,  P = V·I","I:current (A),R:resistance (Ω)",function(v){return[["Voltage (V)",v.I*v.R],["Power (W)",v.I*v.I*v.R]]},"{I} × {R}");
+f("Science","Kinetic energy","KE = ½mv²","m:mass (kg),v:speed (m/s)",function(v){return[["Energy (J)",.5*v.m*v.v*v.v]]},"½ × {m} × {v}²");
+f("Science","Speed","speed = distance / time","d:distance,t:time",function(v){return[["Speed",v.d/v.t]]},"{d} ÷ {t}");
+f("Science","Degrees ↔ Radians","rad = deg × π/180","deg:degrees",function(v){return[["Radians",v.deg*P/180]]},"{deg} × π ÷ 180");
+f("Health","BMI","BMI = kg / m²","kg:weight (kg),cm:height (cm)",function(v){var b=v.kg/Math.pow(v.cm/100,2);return[["BMI",b],["Category",b<18.5?"Underweight":b<25?"Normal":b<30?"Overweight":"Obese"]]},"{kg} ÷ ({cm}÷100)²");
+
+var cat="All",cur=null;
+var cats=["All"].concat(F.map(function(x){return x.c}).filter(function(c,i,a){return a.indexOf(c)===i}));
+function drawCats(){$("#cats").innerHTML="";cats.forEach(function(c){var b=document.createElement("button");b.textContent=c;
+  if(c===cat)b.className="on";b.onclick=function(){cat=c;drawCats();drawList()};$("#cats").appendChild(b)})}
+function drawList(){var q=$("#q").value.toLowerCase();$("#fl").innerHTML="";
+  F.forEach(function(x){if(cat!=="All"&&x.c!==cat)return;if(q&&(x.n+x.fo+x.c).toLowerCase().indexOf(q)<0)return;
+    var b=document.createElement("button");b.innerHTML="<span></span><small></small>";b.firstChild.textContent=x.n;b.lastChild.textContent=x.fo;
+    b.onclick=function(){open_(x)};$("#fl").appendChild(b)})}
+function open_(x){cur=x;$("#fp").classList.remove("hide");$("#fn").textContent=x.n;$("#ff").textContent=x.fo;$("#fi").innerHTML="";
+  x.inp.forEach(function(p){var d=document.createElement("div"),isL=p[0]==="L";
+    d.innerHTML='<label></label><input '+(isL?'type="text"':'type="number" step="any"')+' data-v="'+p[0]+'">';
+    d.firstChild.textContent=p[1];if(isL)d.style.gridColumn="span 2";$("#fi").appendChild(d)});
+  $("#fi").oninput=run;run();$("#fp").scrollIntoView({behavior:"smooth",block:"nearest"})}
+var lastRes=null;
+function run(){var v={},ok=true;document.querySelectorAll("#fi input").forEach(function(i){
+  if(i.dataset.v==="L")v.L=i.value;else{if(i.value==="")ok=false;v[i.dataset.v]=parseFloat(i.value)}});
+  $("#fo").innerHTML="";$("#fw").classList.add("hide");$("#send").classList.add("hide");
+  if(!ok&&cur.inp[0][0]!=="L"){$("#fo").innerHTML='<div class="hint">Fill in all values to see the answer and the working.</div>';return}
+  var r=cur.fn(v);lastRes=r[0][1];
+  r.forEach(function(o){var d=document.createElement("div");d.className="out";d.innerHTML="<span></span><b></b>";
+    d.firstChild.textContent=o[0];d.lastChild.textContent=fmt(o[1]);$("#fo").appendChild(d)});
+  if(cur.t&&typeof lastRes==="number"){var s=cur.t.replace(/\{(\w+)\}/g,function(m,k){return v[k]<0?"("+v[k]+")":v[k]});
+    var w=$("#fw");w.textContent="Working: "+cur.fo+"\n";w.innerHTML="";
+    [["Formula",cur.fo],["Put values",s],["Answer",r.map(function(o){return o[0]+" = "+fmt(o[1])}).join(",  ")]].forEach(function(l){
+      var p=document.createElement("div");p.innerHTML="<span class='hint'></span> <span></span>";p.firstChild.textContent=l[0]+": ";p.lastChild.textContent=l[1];w.appendChild(p)});
+    w.classList.remove("hide")}
+  if(typeof lastRes==="number")$("#send").classList.remove("hide")}
+$("#send").onclick=function(){ex.value=fmt(lastRes);live();document.querySelector('[data-t="calc"]').click()};
+$("#q").oninput=drawList;drawCats();drawList();
+
+/* converter */
+var U={Length:{km:1000,m:1,cm:.01,mm:.001,mile:1609.344,yard:.9144,foot:.3048,inch:.0254},
+Mass:{tonne:1000,kg:1,gram:.001,pound:.45359237,ounce:.028349523},
+Area:{"hectare":1e4,"m²":1,"km²":1e6,acre:4046.8564,"ft²":.09290304},
+Speed:{"km/h":1/3.6,"m/s":1,mph:.44704,knot:.514444},
+Data:{GB:1e9,MB:1e6,KB:1e3,Byte:1},
+Time:{day:86400,hour:3600,minute:60,second:1},
+Temperature:{"°C":0,"°F":0,"K":0}};
+function opts(sel,arr,v){sel.innerHTML="";arr.forEach(function(a,i){var o=document.createElement("option");o.textContent=a;o.value=a;sel.appendChild(o)});if(v!=null)sel.selectedIndex=v}
+function toC(x,u){return u==="°F"?(x-32)*5/9:u==="K"?x-273.15:x}
+function fromC(c,u){return u==="°F"?c*9/5+32:u==="K"?c+273.15:c}
+function conv(x,t,a,b){return t==="Temperature"?fromC(toC(x,a),b):x*U[t][a]/U[t][b]}
+function cdraw(){var t=$("#cc").value,x=parseFloat($("#cv").value),a=$("#cf").value,b=$("#ct").value;
+  if(isNaN(x)){$("#cr").textContent="";$("#call").textContent="";return}
+  $("#cr").innerHTML="<span></span><b></b>";$("#cr").firstChild.textContent=fmt(x)+" "+a+" =";$("#cr").lastChild.textContent=fmt(conv(x,t,a,b))+" "+b;
+  $("#call").textContent=Object.keys(U[t]).filter(function(u){return u!==a}).map(function(u){return fmt(conv(x,t,a,u))+" "+u}).join("  ·  ")}
+function cunits(){var u=Object.keys(U[$("#cc").value]);opts($("#cf"),u,0);opts($("#ct"),u,Math.min(1,u.length-1));cdraw()}
+opts($("#cc"),Object.keys(U));$("#cc").onchange=cunits;
+["cv","cf","ct"].forEach(function(i){$("#"+i).oninput=cdraw;$("#"+i).onchange=cdraw});cunits();
+</script>
+</body>
+</html>
